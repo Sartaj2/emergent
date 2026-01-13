@@ -118,6 +118,18 @@ export default function HomePage() {
     }
   };
 
+  const toggleAutoUpdate = async (enable) => {
+    try {
+      const endpoint = enable ? "start" : "stop";
+      const response = await axios.post(`${API}/auto-update/${endpoint}`);
+      toast.success(response.data.message);
+      await fetchAutoUpdateStatus();
+    } catch (error) {
+      console.error("Error toggling auto-update:", error);
+      toast.error("Failed to toggle auto-update");
+    }
+  };
+
   const fetchAffairs = async () => {
     setLoading(true);
     try {
