@@ -133,13 +133,24 @@ export default function HomePage() {
   return (
     <div className="py-8 px-6">
       {/* Hero Section */}
-      <div className="mb-8">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-3" data-testid="page-title">
-          Current Affairs
-        </h1>
-        <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl" data-testid="page-subtitle">
-          Stay updated with exam-focused current affairs for RAS, UPSC, and State PSCs.
-        </p>
+      <div className="mb-8 flex items-end justify-between">
+        <div>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-3" data-testid="page-title">
+            Current Affairs
+          </h1>
+          <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl" data-testid="page-subtitle">
+            Stay updated with exam-focused current affairs for RAS, UPSC, and State PSCs.
+          </p>
+        </div>
+        <Button
+          onClick={loadComprehensiveData}
+          variant="outline"
+          className="h-10 px-6 rounded-full"
+          disabled={initializing}
+          data-testid="load-more-data"
+        >
+          {initializing ? "Loading..." : "Load More Data"}
+        </Button>
       </div>
 
       {/* Filters */}
