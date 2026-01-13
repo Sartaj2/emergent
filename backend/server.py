@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 from datetime import datetime, timezone
 from enum import Enum
+from auto_update_service import AutoUpdateScheduler
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -23,6 +24,9 @@ app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+
+# Initialize auto-update scheduler
+auto_update_scheduler = AutoUpdateScheduler()
 
 # Enums
 class RegionType(str, Enum):
