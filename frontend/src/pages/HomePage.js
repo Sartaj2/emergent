@@ -44,6 +44,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchInitialData();
+    fetchAutoUpdateStatus();
   }, []);
 
   useEffect(() => {
