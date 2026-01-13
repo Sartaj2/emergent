@@ -91,6 +91,33 @@ export default function HomePage() {
     }
   };
 
+  const fetchAutoUpdateStatus = async () => {
+    try {
+      const response = await axios.get(`${API}/auto-update/status`);
+      setAutoUpdateStatus(response.data);
+    } catch (error) {
+      console.error("Error fetching auto-update status:", error);
+    }
+  };
+
+  const triggerManualUpdate = async () => {
+    setInitializing(true);
+    try {
+      const response = await axios.post(`${API}/auto-update/trigger`);
+      if (response.data.status === "success") {
+        toast.success(response.data.message);
+        await fetchAffairs();
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      console.error("Error triggering auto-update:", error);
+      toast.error("Failed to fetch latest affairs");
+    } finally {
+      setInitializing(false);
+    }
+  };
+
   const fetchAffairs = async () => {
     setLoading(true);
     try {
