@@ -1,0 +1,266 @@
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { AffairCard } from "@/components/AffairCard";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Filter, X } from "lucide-react";
+import { toast } from "sonner";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+export default function HomePage() {
+  const [affairs, setAffairs] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [regions, setRegions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [initializing, setInitializing] = useState(false);
+
+  // Filters
+  const [selectedMonth, setSelectedMonth] = useState("");
+  const [selectedYear, setSelectedYear] = useState("2025");
+  const [selectedRegion, setSelectedRegion] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedImportance, setSelectedImportance] = useState("");
+
+  const months = [
+    { value: "1", label: "January" },
+    { value: "2", label: "February" },
+    { value: "3", label: "March" },
+    { value: "4", label: "April" },
+    { value: "5", label: "May" },
+    { value: "6", label: "June" },
+    { value: "7", label: "July" },
+    { value: "8", label: "August" },
+    { value: "9", label: "September" },
+    { value: "10", label: "October" },
+    { value: "11", label: "November" },
+    { value: "12", label: "December" },
+  ];
+
+  const years = ["2024", "2025", "2026"];
+  const importanceLevels = ["High", "Medium", "Low"];
+
+  useEffect(() => {
+    fetchInitialData();
+  }, []);
+
+  useEffect(() => {
+    fetchAffairs();
+  }, [selectedMonth, selectedYear, selectedRegion, selectedCategory, selectedImportance]);
+
+  const fetchInitialData = async () => {
+    try {
+      const [categoriesRes, regionsRes] = await Promise.all([
+        axios.get(`${API}/categories`),
+        axios.get(`${API}/regions`),
+      ]);
+
+      setCategories(categoriesRes.data);
+      setRegions(regionsRes.data);
+
+      // Check if we need to initialize data
+      const affairsRes = await axios.get(`${API}/current-affairs?limit=1`);
+      if (affairsRes.data.length === 0) {
+        setInitializing(true);
+        await axios.post(`${API}/initialize-data`);
+        toast.success("Sample data initialized successfully");
+        setInitializing(false);
+      }
+    } catch (error) {
+      console.error("Error fetching initial data:", error);
+      toast.error("Failed to load initial data");
+    }
+  };
+
+  const fetchAffairs = async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (selectedMonth) params.append("month", selectedMonth);
+      if (selectedYear) params.append("year", selectedYear);
+      if (selectedRegion) params.append("region_name", selectedRegion);
+      if (selectedCategory) params.append("category", selectedCategory);
+      if (selectedImportance) params.append("importance", selectedImportance);
+
+      const response = await axios.get(`${API}/current-affairs?${params.toString()}`);
+      setAffairs(response.data);
+    } catch (error) {
+      console.error("Error fetching affairs:", error);
+      toast.error("Failed to load current affairs");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const clearFilters = () => {
+    setSelectedMonth("");
+    setSelectedYear("2025");
+    setSelectedRegion("");
+    setSelectedCategory("");
+    setSelectedImportance("");
+  };
+
+  const hasActiveFilters = selectedMonth || selectedRegion || selectedCategory || selectedImportance;
+
+  if (initializing) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-accent border-r-transparent mb-4"></div>
+          <p className="text-lg text-muted-foreground">Initializing sample data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="py-8 px-6">
+      {/* Hero Section */}
+      <div className="mb-8">
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-3" data-testid="page-title">
+          Current Affairs
+        </h1>
+        <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl" data-testid="page-subtitle">
+          Stay updated with exam-focused current affairs for RAS, UPSC, and State PSCs.
+        </p>
+      </div>
+
+      {/* Filters */}
+      <div className="mb-8 p-6 bg-card border border-border/60 rounded-xl" data-testid="filters-section">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Filter className="h-5 w-5 text-accent" />
+            <h2 className="text-lg font-semibold">Filters</h2>
+          </div>
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              className="text-sm"
+              data-testid="clear-filters"
+            >
+              <X className="h-4 w-4 mr-1" />
+              Clear All
+            </Button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div>
+            <label className="text-sm font-medium mb-2 block">Month</label>
+            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+              <SelectTrigger data-testid="month-filter">
+                <SelectValue placeholder="All Months" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All Months</SelectItem>
+                {months.map((month) => (
+                  <SelectItem key={month.value} value={month.value}>
+                    {month.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium mb-2 block">Year</label>
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger data-testid="year-filter">
+                <SelectValue placeholder="Select Year" />
+              </SelectTrigger>
+              <SelectContent>
+                {years.map((year) => (
+                  <SelectItem key={year} value={year}>
+                    {year}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium mb-2 block">Region</label>
+            <Select value={selectedRegion} onValueChange={setSelectedRegion}>
+              <SelectTrigger data-testid="region-filter">
+                <SelectValue placeholder="All Regions" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All Regions</SelectItem>
+                {regions.map((region) => (
+                  <SelectItem key={region.id} value={region.name}>
+                    {region.name} ({region.type})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium mb-2 block">Category</label>
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger data-testid="category-filter">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All Categories</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.name}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium mb-2 block">Importance</label>
+            <Select value={selectedImportance} onValueChange={setSelectedImportance}>
+              <SelectTrigger data-testid="importance-filter">
+                <SelectValue placeholder="All Levels" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All Levels</SelectItem>
+                {importanceLevels.map((level) => (
+                  <SelectItem key={level} value={level}>
+                    {level}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
+
+      {/* Results */}
+      {loading ? (
+        <div className="flex items-center justify-center min-h-[40vh]">
+          <div className="text-center">
+            <div className="inline-block h-10 w-10 animate-spin rounded-full border-4 border-solid border-accent border-r-transparent mb-4"></div>
+            <p className="text-muted-foreground">Loading...</p>
+          </div>
+        </div>
+      ) : affairs.length === 0 ? (
+        <div className="text-center py-16" data-testid="no-results">
+          <p className="text-xl text-muted-foreground mb-2">No current affairs found</p>
+          <p className="text-sm text-muted-foreground">Try adjusting your filters</p>
+        </div>
+      ) : (
+        <div>
+          <div className="mb-4">
+            <p className="text-sm text-muted-foreground" data-testid="results-count">
+              Showing {affairs.length} result{affairs.length !== 1 ? 's' : ''}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="affairs-grid">
+            {affairs.map((affair) => (
+              <AffairCard key={affair.id} affair={affair} />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
