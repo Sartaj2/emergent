@@ -15,6 +15,7 @@ export default function HomePage() {
   const [regions, setRegions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [initializing, setInitializing] = useState(false);
+  const [autoUpdateStatus, setAutoUpdateStatus] = useState(null);
 
   // Filters
   const [selectedMonth, setSelectedMonth] = useState("");
