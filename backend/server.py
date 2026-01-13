@@ -522,6 +522,26 @@ async def seed_comprehensive_data():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error seeding data: {str(e)}")
 
+# Auto-update endpoints
+@api_router.post("/auto-update/trigger")
+async def trigger_auto_update():
+    """Manually trigger current affairs auto-update"""
+    try:
+        result = await auto_update_scheduler.run_now()
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Auto-update failed: {str(e)}")
+
+@api_router.get("/auto-update/status")
+async def get_auto_update_status():
+    """Get auto-update scheduler status"""
+    return {
+        "status": "active" if auto_update_scheduler.scheduler.running else "stopped",
+        "next_run": "Daily at 6:00 AM IST",
+        "description": "Fetches 3-5 current affairs daily from FREE RSS feeds (PIB, The Hindu)",
+        "cost": "Minimal AI tokens (~1000 tokens/day)"
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
