@@ -560,6 +560,27 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+@app.on_event("startup")
+async def startup_event():
+    """Initialize and start auto-update scheduler on startup"""
+    try:
+        # Initialize auto-update service
+        api_key = os.environ.get('EMERGENT_LLM_KEY', '')
+        if api_key:
+            await auto_update_scheduler.initialize(
+                mongo_url=os.environ['MONGO_URL'],
+                db_name=os.environ['DB_NAME'],
+                api_key=api_key
+            )
+            auto_update_scheduler.start()
+            logger.info("✓ Auto-update scheduler started successfully")
+        else:
+            logger.warning("⚠ EMERGENT_LLM_KEY not found - auto-update disabled")
+    except Exception as e:
+        logger.error(f"✗ Failed to start auto-update scheduler: {str(e)}")
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+    auto_update_scheduler.stop()
+    logger.info("✓ Server shutdown complete")
