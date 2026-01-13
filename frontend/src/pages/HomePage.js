@@ -64,12 +64,28 @@ export default function HomePage() {
       if (affairsRes.data.length === 0) {
         setInitializing(true);
         await axios.post(`${API}/initialize-data`);
+        // Also seed comprehensive data
+        await axios.post(`${API}/seed-comprehensive-data`);
         toast.success("Sample data initialized successfully");
         setInitializing(false);
       }
     } catch (error) {
       console.error("Error fetching initial data:", error);
       toast.error("Failed to load initial data");
+    }
+  };
+
+  const loadComprehensiveData = async () => {
+    setInitializing(true);
+    try {
+      const response = await axios.post(`${API}/seed-comprehensive-data`);
+      toast.success(response.data.message + ` (${response.data.new_affairs_added} new affairs added)`);
+      await fetchAffairs();
+    } catch (error) {
+      console.error("Error loading comprehensive data:", error);
+      toast.error("Failed to load comprehensive data");
+    } finally {
+      setInitializing(false);
     }
   };
 
