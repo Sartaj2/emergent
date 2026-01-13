@@ -162,24 +162,55 @@ export default function HomePage() {
   return (
     <div className="py-8 px-6">
       {/* Hero Section */}
-      <div className="mb-8 flex items-end justify-between">
-        <div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-3" data-testid="page-title">
-            Current Affairs
-          </h1>
-          <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl" data-testid="page-subtitle">
-            Stay updated with exam-focused current affairs for RAS, UPSC, and State PSCs.
-          </p>
+      <div className="mb-8">
+        <div className="flex items-end justify-between mb-6">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-3" data-testid="page-title">
+              Current Affairs
+            </h1>
+            <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl" data-testid="page-subtitle">
+              Stay updated with exam-focused current affairs for RAS, UPSC, and State PSCs.
+            </p>
+          </div>
+          <div className="flex gap-3">
+            <Button
+              onClick={triggerManualUpdate}
+              variant="default"
+              className="h-10 px-6 rounded-full"
+              disabled={initializing}
+              data-testid="fetch-latest"
+            >
+              {initializing ? "Fetching..." : "Fetch Latest Affairs"}
+            </Button>
+            <Button
+              onClick={loadComprehensiveData}
+              variant="outline"
+              className="h-10 px-6 rounded-full"
+              disabled={initializing}
+              data-testid="load-more-data"
+            >
+              Load More Data
+            </Button>
+          </div>
         </div>
-        <Button
-          onClick={loadComprehensiveData}
-          variant="outline"
-          className="h-10 px-6 rounded-full"
-          disabled={initializing}
-          data-testid="load-more-data"
-        >
-          {initializing ? "Loading..." : "Load More Data"}
-        </Button>
+
+        {/* Auto-update status banner */}
+        {autoUpdateStatus && (
+          <div className="bg-accent/10 border border-accent/20 rounded-lg p-4 mb-4" data-testid="auto-update-status">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></div>
+                <div>
+                  <p className="text-sm font-medium">Auto-Update Active</p>
+                  <p className="text-xs text-muted-foreground">{autoUpdateStatus.next_run} • {autoUpdateStatus.description}</p>
+                </div>
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {autoUpdateStatus.cost}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Filters */}
