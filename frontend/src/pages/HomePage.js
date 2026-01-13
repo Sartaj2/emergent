@@ -111,7 +111,7 @@ export default function HomePage() {
 
   const clearFilters = () => {
     setSelectedMonth("");
-    setSelectedYear("2025");
+    setSelectedYear("");
     setSelectedRegion("");
     setSelectedCategory("");
     setSelectedImportance("");
