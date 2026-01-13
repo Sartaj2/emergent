@@ -535,12 +535,50 @@ async def trigger_auto_update():
 @api_router.get("/auto-update/status")
 async def get_auto_update_status():
     """Get auto-update scheduler status"""
+    is_running = auto_update_scheduler.scheduler.running if auto_update_scheduler.scheduler else False
     return {
-        "status": "active" if auto_update_scheduler.scheduler.running else "stopped",
-        "next_run": "Daily at 6:00 AM IST",
+        "status": "active" if is_running else "stopped",
+        "next_run": "Daily at 6:00 AM IST" if is_running else "Disabled",
         "description": "Fetches 3-5 current affairs daily from FREE RSS feeds (PIB, The Hindu)",
         "cost": "Minimal AI tokens (~1000 tokens/day)"
     }
+
+@api_router.post("/auto-update/start")
+async def start_auto_update():
+    """Start the auto-update scheduler"""
+    try:
+        if not auto_update_scheduler.scheduler or not auto_update_scheduler.scheduler.running:
+            auto_update_scheduler.start()
+            return {
+                "status": "success",
+                "message": "Auto-update scheduler started successfully",
+                "next_run": "Daily at 6:00 AM IST"
+            }
+        else:
+            return {
+                "status": "info",
+                "message": "Auto-update scheduler is already running"
+            }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to start scheduler: {str(e)}")
+
+@api_router.post("/auto-update/stop")
+async def stop_auto_update():
+    """Stop the auto-update scheduler"""
+    try:
+        if auto_update_scheduler.scheduler and auto_update_scheduler.scheduler.running:
+            auto_update_scheduler.stop()
+            return {
+                "status": "success",
+                "message": "Auto-update scheduler stopped successfully"
+            }
+        else:
+            return {
+                "status": "info",
+                "message": "Auto-update scheduler is already stopped"
+            }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to stop scheduler: {str(e)}")
 
 # Include the router in the main app
 app.include_router(api_router)
