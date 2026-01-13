@@ -478,6 +478,46 @@ async def initialize_sample_data():
         "affairs_count": len(affairs_data)
     }
 
+# Add comprehensive current affairs data
+@api_router.post("/seed-comprehensive-data")
+async def seed_comprehensive_data():
+    try:
+        from seed_data import current_affairs_data
+        
+        # Get all existing affair IDs
+        existing_affairs = await db.current_affairs.find({}, {"_id": 0, "id": 1}).to_list(1000)
+        existing_ids = {affair["id"] for affair in existing_affairs}
+        
+        # Filter out duplicates
+        new_affairs = [affair for affair in current_affairs_data if affair["id"] not in existing_ids]
+        
+        if not new_affairs:
+            return {"message": "All current affairs already exist", "count": 0}
+        
+        # Add created_at timestamp to all new affairs
+        for affair in new_affairs:
+            affair["created_at"] = datetime.now(timezone.utc).isoformat()
+            # Fetch region and category names
+            region = await db.regions.find_one({"id": affair["region_id"]}, {"_id": 0})
+            category = await db.categories.find_one({"id": affair["category_id"]}, {"_id": 0})
+            
+            if region and category:
+                affair["region_name"] = region["name"]
+                affair["region_type"] = region["type"]
+                affair["category_name"] = category["name"]
+        
+        # Insert new affairs
+        if new_affairs:
+            await db.current_affairs.insert_many(new_affairs)
+        
+        return {
+            "message": "Comprehensive data seeded successfully",
+            "new_affairs_added": len(new_affairs),
+            "total_affairs": len(current_affairs_data)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error seeding data: {str(e)}")
+
 # Include the router in the main app
 app.include_router(api_router)
 
