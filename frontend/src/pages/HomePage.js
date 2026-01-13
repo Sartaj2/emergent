@@ -18,7 +18,7 @@ export default function HomePage() {
 
   // Filters
   const [selectedMonth, setSelectedMonth] = useState("");
-  const [selectedYear, setSelectedYear] = useState("2025");
+  const [selectedYear, setSelectedYear] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedImportance, setSelectedImportance] = useState("");
