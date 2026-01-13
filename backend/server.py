@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Query
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,9 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
+from typing import List, Optional
 from datetime import datetime, timezone
-
+from enum import Enum
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +24,459 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Enums
+class RegionType(str, Enum):
+    state = "state"
+    country = "country"
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+class Importance(str, Enum):
+    high = "High"
+    medium = "Medium"
+    low = "Low"
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+# Models
+class Region(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    name: str
+    type: RegionType
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class RegionCreate(BaseModel):
+    name: str
+    type: RegionType
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+class Category(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    name: str
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+class CategoryCreate(BaseModel):
+    name: str
+
+class CurrentAffair(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    title: str
+    short_description: str
+    date: str  # YYYY-MM-DD format
+    month: int
+    year: int
+    region_id: str
+    region_name: str
+    region_type: str
+    category_id: str
+    category_name: str
+    importance: Importance
+    source: Optional[str] = None
+    created_at: str
+
+class CurrentAffairCreate(BaseModel):
+    title: str
+    short_description: str
+    date: str  # YYYY-MM-DD format
+    month: int
+    year: int
+    region_id: str
+    category_id: str
+    importance: Importance
+    source: Optional[str] = None
+
+class CurrentAffairUpdate(BaseModel):
+    title: Optional[str] = None
+    short_description: Optional[str] = None
+    date: Optional[str] = None
+    month: Optional[int] = None
+    year: Optional[int] = None
+    region_id: Optional[str] = None
+    category_id: Optional[str] = None
+    importance: Optional[Importance] = None
+    source: Optional[str] = None
+
+# Regions endpoints
+@api_router.get("/regions", response_model=List[Region])
+async def get_regions():
+    regions = await db.regions.find({}, {"_id": 0}).to_list(1000)
+    return regions
+
+@api_router.post("/regions", response_model=Region)
+async def create_region(region: RegionCreate):
+    # Check if region already exists
+    existing = await db.regions.find_one({"name": region.name, "type": region.type}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Region already exists")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    region_id = region.name.lower().replace(" ", "_")
+    doc = {
+        "id": region_id,
+        "name": region.name,
+        "type": region.type
+    }
+    await db.regions.insert_one(doc)
+    return Region(**doc)
+
+# Categories endpoints
+@api_router.get("/categories", response_model=List[Category])
+async def get_categories():
+    categories = await db.categories.find({}, {"_id": 0}).to_list(1000)
+    return categories
+
+@api_router.post("/categories", response_model=Category)
+async def create_category(category: CategoryCreate):
+    # Check if category already exists
+    existing = await db.categories.find_one({"name": category.name}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Category already exists")
     
-    return status_checks
+    category_id = category.name.lower().replace(" ", "_").replace("&", "and")
+    doc = {
+        "id": category_id,
+        "name": category.name
+    }
+    await db.categories.insert_one(doc)
+    return Category(**doc)
+
+# Current Affairs endpoints
+@api_router.get("/current-affairs", response_model=List[CurrentAffair])
+async def get_current_affairs(
+    month: Optional[int] = Query(None, ge=1, le=12),
+    year: Optional[int] = Query(None),
+    region_type: Optional[str] = Query(None),
+    region_name: Optional[str] = Query(None),
+    category: Optional[str] = Query(None),
+    importance: Optional[str] = Query(None),
+    limit: int = Query(100, le=500)
+):
+    query = {}
+    
+    if month:
+        query["month"] = month
+    if year:
+        query["year"] = year
+    if region_type:
+        query["region_type"] = region_type
+    if region_name:
+        query["region_name"] = region_name
+    if category:
+        query["category_name"] = category
+    if importance:
+        query["importance"] = importance
+    
+    # Sort by date descending (most recent first)
+    affairs = await db.current_affairs.find(query, {"_id": 0}).sort("date", -1).limit(limit).to_list(limit)
+    return affairs
+
+@api_router.get("/current-affairs/{affair_id}", response_model=CurrentAffair)
+async def get_current_affair(affair_id: str):
+    affair = await db.current_affairs.find_one({"id": affair_id}, {"_id": 0})
+    if not affair:
+        raise HTTPException(status_code=404, detail="Current affair not found")
+    return affair
+
+@api_router.post("/current-affairs", response_model=CurrentAffair)
+async def create_current_affair(affair: CurrentAffairCreate):
+    # Fetch region and category details
+    region = await db.regions.find_one({"id": affair.region_id}, {"_id": 0})
+    if not region:
+        raise HTTPException(status_code=400, detail="Region not found")
+    
+    category = await db.categories.find_one({"id": affair.category_id}, {"_id": 0})
+    if not category:
+        raise HTTPException(status_code=400, detail="Category not found")
+    
+    # Generate unique ID
+    affair_id = f"{affair.year}_{affair.month}_{affair.title.lower().replace(' ', '_')[:30]}"
+    
+    doc = {
+        "id": affair_id,
+        "title": affair.title,
+        "short_description": affair.short_description,
+        "date": affair.date,
+        "month": affair.month,
+        "year": affair.year,
+        "region_id": affair.region_id,
+        "region_name": region["name"],
+        "region_type": region["type"],
+        "category_id": affair.category_id,
+        "category_name": category["name"],
+        "importance": affair.importance,
+        "source": affair.source,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.current_affairs.insert_one(doc)
+    return CurrentAffair(**doc)
+
+@api_router.put("/current-affairs/{affair_id}", response_model=CurrentAffair)
+async def update_current_affair(affair_id: str, update: CurrentAffairUpdate):
+    # Check if affair exists
+    existing = await db.current_affairs.find_one({"id": affair_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Current affair not found")
+    
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    
+    # If region_id is being updated, fetch new region details
+    if "region_id" in update_data:
+        region = await db.regions.find_one({"id": update_data["region_id"]}, {"_id": 0})
+        if not region:
+            raise HTTPException(status_code=400, detail="Region not found")
+        update_data["region_name"] = region["name"]
+        update_data["region_type"] = region["type"]
+    
+    # If category_id is being updated, fetch new category details
+    if "category_id" in update_data:
+        category = await db.categories.find_one({"id": update_data["category_id"]}, {"_id": 0})
+        if not category:
+            raise HTTPException(status_code=400, detail="Category not found")
+        update_data["category_name"] = category["name"]
+    
+    await db.current_affairs.update_one({"id": affair_id}, {"$set": update_data})
+    
+    updated_affair = await db.current_affairs.find_one({"id": affair_id}, {"_id": 0})
+    return CurrentAffair(**updated_affair)
+
+@api_router.delete("/current-affairs/{affair_id}")
+async def delete_current_affair(affair_id: str):
+    result = await db.current_affairs.delete_one({"id": affair_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Current affair not found")
+    return {"message": "Current affair deleted successfully"}
+
+# Initialize sample data
+@api_router.post("/initialize-data")
+async def initialize_sample_data():
+    # Check if data already exists
+    existing_count = await db.current_affairs.count_documents({})
+    if existing_count > 0:
+        return {"message": "Data already exists", "count": existing_count}
+    
+    # Create categories
+    categories_data = [
+        {"id": "polity", "name": "Polity"},
+        {"id": "economy", "name": "Economy"},
+        {"id": "environment", "name": "Environment"},
+        {"id": "science_and_technology", "name": "Science & Technology"},
+        {"id": "international_relations", "name": "International Relations"},
+        {"id": "sports", "name": "Sports"},
+        {"id": "culture", "name": "Culture"}
+    ]
+    await db.categories.insert_many(categories_data)
+    
+    # Create regions
+    regions_data = [
+        {"id": "india", "name": "India", "type": "country"},
+        {"id": "rajasthan", "name": "Rajasthan", "type": "state"},
+        {"id": "maharashtra", "name": "Maharashtra", "type": "state"},
+        {"id": "karnataka", "name": "Karnataka", "type": "state"},
+        {"id": "uttar_pradesh", "name": "Uttar Pradesh", "type": "state"},
+        {"id": "global", "name": "Global", "type": "country"}
+    ]
+    await db.regions.insert_many(regions_data)
+    
+    # Create sample current affairs
+    affairs_data = [
+        {
+            "id": "2025_1_budget_2025_announced",
+            "title": "Union Budget 2025 Announced",
+            "short_description": "The Finance Minister presented the Union Budget 2025 with key allocations for infrastructure, healthcare, and education. Major tax reforms announced for middle class.",
+            "date": "2025-01-15",
+            "month": 1,
+            "year": 2025,
+            "region_id": "india",
+            "region_name": "India",
+            "region_type": "country",
+            "category_id": "economy",
+            "category_name": "Economy",
+            "importance": "High",
+            "source": "PIB",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_1_rajasthan_solar_project",
+            "title": "Rajasthan Launches Mega Solar Project",
+            "short_description": "Rajasthan government inaugurated a 500 MW solar power plant in Jaisalmer district, aiming to increase renewable energy capacity.",
+            "date": "2025-01-20",
+            "month": 1,
+            "year": 2025,
+            "region_id": "rajasthan",
+            "region_name": "Rajasthan",
+            "region_type": "state",
+            "category_id": "environment",
+            "category_name": "Environment",
+            "importance": "High",
+            "source": "State Government",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_2_chandrayaan_4_mission",
+            "title": "Chandrayaan-4 Mission Approved",
+            "short_description": "ISRO's Chandrayaan-4 mission receives cabinet approval with budget allocation of Rs 2,500 crore. Mission aims to bring lunar samples back to Earth.",
+            "date": "2025-02-10",
+            "month": 2,
+            "year": 2025,
+            "region_id": "india",
+            "region_name": "India",
+            "region_type": "country",
+            "category_id": "science_and_technology",
+            "category_name": "Science & Technology",
+            "importance": "High",
+            "source": "ISRO",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_2_g20_summit_preparations",
+            "title": "India Prepares for G20 Energy Summit",
+            "short_description": "India to host G20 Energy Ministers meeting in Mumbai. Focus on clean energy transition and climate finance.",
+            "date": "2025-02-15",
+            "month": 2,
+            "year": 2025,
+            "region_id": "maharashtra",
+            "region_name": "Maharashtra",
+            "region_type": "state",
+            "category_id": "international_relations",
+            "category_name": "International Relations",
+            "importance": "Medium",
+            "source": "MEA",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_3_cricket_world_cup_hosting",
+            "title": "India to Host ICC Champions Trophy 2025",
+            "short_description": "BCCI confirms venues for ICC Champions Trophy with matches scheduled across major cities including Bangalore and Mumbai.",
+            "date": "2025-03-05",
+            "month": 3,
+            "year": 2025,
+            "region_id": "india",
+            "region_name": "India",
+            "region_type": "country",
+            "category_id": "sports",
+            "category_name": "Sports",
+            "importance": "Medium",
+            "source": "BCCI",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_3_up_expressway_inauguration",
+            "title": "Ganga Expressway Phase 1 Inaugurated",
+            "short_description": "Uttar Pradesh CM inaugurates first phase of Ganga Expressway connecting Meerut to Prayagraj, reducing travel time significantly.",
+            "date": "2025-03-12",
+            "month": 3,
+            "year": 2025,
+            "region_id": "uttar_pradesh",
+            "region_name": "Uttar Pradesh",
+            "region_type": "state",
+            "category_id": "economy",
+            "category_name": "Economy",
+            "importance": "High",
+            "source": "State Government",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_1_ram_mandir_tourism",
+            "title": "Ayodhya Records Record Tourist Footfall",
+            "short_description": "Ayodhya witnesses unprecedented tourist influx post Ram Mandir consecration, boosting local economy and cultural tourism.",
+            "date": "2025-01-25",
+            "month": 1,
+            "year": 2025,
+            "region_id": "uttar_pradesh",
+            "region_name": "Uttar Pradesh",
+            "region_type": "state",
+            "category_id": "culture",
+            "category_name": "Culture",
+            "importance": "Medium",
+            "source": "Tourism Department",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_2_karnataka_ev_policy",
+            "title": "Karnataka Announces EV Manufacturing Hub",
+            "short_description": "Karnataka government unveils policy to establish state as India's EV manufacturing hub with incentives for battery production units.",
+            "date": "2025-02-20",
+            "month": 2,
+            "year": 2025,
+            "region_id": "karnataka",
+            "region_name": "Karnataka",
+            "region_type": "state",
+            "category_id": "economy",
+            "category_name": "Economy",
+            "importance": "High",
+            "source": "State Government",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_3_ai_regulation_bill",
+            "title": "India Proposes AI Regulation Framework",
+            "short_description": "Government introduces Digital India AI Regulation Bill 2025 focusing on ethical AI development and data privacy standards.",
+            "date": "2025-03-18",
+            "month": 3,
+            "year": 2025,
+            "region_id": "india",
+            "region_name": "India",
+            "region_type": "country",
+            "category_id": "polity",
+            "category_name": "Polity",
+            "importance": "High",
+            "source": "Parliament",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_1_global_climate_summit",
+            "title": "Global Climate Summit 2025 Outcomes",
+            "short_description": "World leaders agree on enhanced climate commitments at Davos with focus on carbon neutrality by 2050.",
+            "date": "2025-01-28",
+            "month": 1,
+            "year": 2025,
+            "region_id": "global",
+            "region_name": "Global",
+            "region_type": "country",
+            "category_id": "environment",
+            "category_name": "Environment",
+            "importance": "High",
+            "source": "WEF",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_2_rajasthan_heritage_festival",
+            "title": "Rajasthan Heritage Festival 2025",
+            "short_description": "Annual Rajasthan Heritage Festival kicks off in Jaipur showcasing traditional arts, crafts, and folk performances.",
+            "date": "2025-02-25",
+            "month": 2,
+            "year": 2025,
+            "region_id": "rajasthan",
+            "region_name": "Rajasthan",
+            "region_type": "state",
+            "category_id": "culture",
+            "category_name": "Culture",
+            "importance": "Low",
+            "source": "Tourism Department",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "2025_3_quantum_computing_breakthrough",
+            "title": "Indian Scientists Achieve Quantum Computing Milestone",
+            "short_description": "IISc Bangalore researchers develop indigenous quantum processor with 25 qubits, marking significant advancement in quantum technology.",
+            "date": "2025-03-22",
+            "month": 3,
+            "year": 2025,
+            "region_id": "karnataka",
+            "region_name": "Karnataka",
+            "region_type": "state",
+            "category_id": "science_and_technology",
+            "category_name": "Science & Technology",
+            "importance": "Medium",
+            "source": "IISc",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+    ]
+    
+    await db.current_affairs.insert_many(affairs_data)
+    
+    return {
+        "message": "Sample data initialized successfully",
+        "categories_count": len(categories_data),
+        "regions_count": len(regions_data),
+        "affairs_count": len(affairs_data)
+    }
 
 # Include the router in the main app
 app.include_router(api_router)
