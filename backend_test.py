@@ -281,8 +281,131 @@ class CurrentAffairsAPITester:
             
         return success
 
+    def test_comprehensive_data_seeding(self):
+        """Test the new comprehensive data seeding endpoint"""
+        print("\n🌱 Testing Comprehensive Data Seeding...")
+        
+        success, response = self.run_test(
+            "Seed Comprehensive Data",
+            "POST",
+            "seed-comprehensive-data",
+            200
+        )
+        
+        if success:
+            new_affairs = response.get('new_affairs_added', 0)
+            total_affairs = response.get('total_affairs', 0)
+            self.log_test("Comprehensive Data Seeded", True, f"Added {new_affairs} new affairs, total: {total_affairs}")
+        
+        return success
+
+    def test_2026_january_affairs(self):
+        """Test that January 2026 has exactly 6 current affairs"""
+        print("\n📅 Testing January 2026 Current Affairs...")
+        
+        success, affairs = self.run_test(
+            "Get January 2026 Affairs",
+            "GET",
+            "current-affairs",
+            200,
+            params={"month": 1, "year": 2026}
+        )
+        
+        if success:
+            count = len(affairs)
+            expected = 6
+            if count == expected:
+                self.log_test("January 2026 Count Correct", True, f"Found {count} affairs as expected")
+            else:
+                self.log_test("January 2026 Count Correct", False, f"Expected {expected}, found {count}")
+        
+        return success
+
+    def test_2025_all_months_coverage(self):
+        """Test that all 12 months of 2025 have current affairs"""
+        print("\n📆 Testing 2025 Monthly Coverage...")
+        
+        months_with_data = 0
+        total_2025_affairs = 0
+        
+        for month in range(1, 13):
+            success, affairs = self.run_test(
+                f"Get 2025 Month {month} Affairs",
+                "GET", 
+                "current-affairs",
+                200,
+                params={"month": month, "year": 2025}
+            )
+            
+            if success and len(affairs) > 0:
+                months_with_data += 1
+                total_2025_affairs += len(affairs)
+                self.log_test(f"Month {month} Has Data", True, f"Found {len(affairs)} affairs")
+            else:
+                self.log_test(f"Month {month} Has Data", False, "No affairs found")
+        
+        if months_with_data == 12:
+            self.log_test("All 2025 Months Covered", True, f"All 12 months have data, total: {total_2025_affairs}")
+        else:
+            self.log_test("All 2025 Months Covered", False, f"Only {months_with_data}/12 months have data")
+        
+        return months_with_data == 12
+
+    def test_total_affairs_count(self):
+        """Test that total current affairs count is around 52 (12 original + 40 new)"""
+        print("\n🔢 Testing Total Affairs Count...")
+        
+        success, affairs = self.run_test(
+            "Get All Affairs Count",
+            "GET",
+            "current-affairs",
+            200,
+            params={"limit": 500}
+        )
+        
+        if success:
+            count = len(affairs)
+            expected_min = 50  # Allow some flexibility
+            expected_max = 60
+            
+            if expected_min <= count <= expected_max:
+                self.log_test("Total Affairs Count", True, f"Found {count} affairs (within expected range)")
+            else:
+                self.log_test("Total Affairs Count", False, f"Found {count} affairs, expected {expected_min}-{expected_max}")
+        
+        return success
+
+    def test_year_2026_filtering(self):
+        """Test filtering by year 2026 works correctly"""
+        print("\n🗓️ Testing 2026 Year Filter...")
+        
+        success, affairs = self.run_test(
+            "Filter by Year 2026",
+            "GET",
+            "current-affairs", 
+            200,
+            params={"year": 2026}
+        )
+        
+        if success:
+            count = len(affairs)
+            # Should have 6 affairs for January 2026
+            if count >= 6:
+                self.log_test("2026 Filter Working", True, f"Found {count} affairs for 2026")
+                
+                # Verify all returned affairs are from 2026
+                all_2026 = all(affair.get('year') == 2026 for affair in affairs)
+                if all_2026:
+                    self.log_test("2026 Filter Accuracy", True, "All returned affairs are from 2026")
+                else:
+                    self.log_test("2026 Filter Accuracy", False, "Some affairs not from 2026")
+            else:
+                self.log_test("2026 Filter Working", False, f"Expected at least 6 affairs, found {count}")
+        
+        return success
+
     def run_all_tests(self):
-        """Run all API tests"""
+        """Run all API tests including new feature tests"""
         print("🚀 Starting Current Affairs API Testing...")
         print(f"Testing against: {self.base_url}")
         print("=" * 60)
@@ -290,10 +413,21 @@ class CurrentAffairsAPITester:
         # Initialize data first
         self.test_initialize_data()
         
-        # Test all endpoints
+        # Test comprehensive data seeding (new feature)
+        self.test_comprehensive_data_seeding()
+        
+        # Test basic endpoints
         self.test_categories_api()
         self.test_regions_api() 
         self.test_current_affairs_api()
+        
+        # Test new feature requirements
+        self.test_total_affairs_count()
+        self.test_2026_january_affairs()
+        self.test_2025_all_months_coverage()
+        self.test_year_2026_filtering()
+        
+        # Test existing functionality
         self.test_filtering()
         self.test_crud_operations()
         
