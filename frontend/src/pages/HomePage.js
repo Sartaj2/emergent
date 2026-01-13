@@ -196,9 +196,10 @@ export default function HomePage() {
             <label className="text-sm font-medium mb-2 block">Year</label>
             <Select value={selectedYear} onValueChange={setSelectedYear}>
               <SelectTrigger data-testid="year-filter">
-                <SelectValue placeholder="Select Year" />
+                <SelectValue placeholder="All Years" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="__all__">All Years</SelectItem>
                 {years.map((year) => (
                   <SelectItem key={year} value={year}>
                     {year}
