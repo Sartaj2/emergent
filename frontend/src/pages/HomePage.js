@@ -383,22 +383,22 @@ export default function HomePage() {
         <div className="flex items-center justify-center min-h-[40vh]">
           <div className="text-center">
             <div className="inline-block h-10 w-10 animate-spin rounded-full border-4 border-solid border-accent border-r-transparent mb-4"></div>
-            <p className="text-muted-foreground">Loading...</p>
+            <p className="text-muted-foreground text-sm">Loading...</p>
           </div>
         </div>
       ) : affairs.length === 0 ? (
-        <div className="text-center py-16" data-testid="no-results">
-          <p className="text-xl text-muted-foreground mb-2">No current affairs found</p>
-          <p className="text-sm text-muted-foreground">Try adjusting your filters</p>
+        <div className="text-center py-12 sm:py-16" data-testid="no-results">
+          <p className="text-lg sm:text-xl text-muted-foreground mb-2">No current affairs found</p>
+          <p className="text-xs sm:text-sm text-muted-foreground">Try adjusting your filters</p>
         </div>
       ) : (
         <div>
-          <div className="mb-4">
-            <p className="text-sm text-muted-foreground" data-testid="results-count">
+          <div className="mb-3 sm:mb-4">
+            <p className="text-xs sm:text-sm text-muted-foreground" data-testid="results-count">
               Showing {affairs.length} result{affairs.length !== 1 ? 's' : ''}
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="affairs-grid">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6" data-testid="affairs-grid">
             {affairs.map((affair) => (
               <AffairCard key={affair.id} affair={affair} />
             ))}
