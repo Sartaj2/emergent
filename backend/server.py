@@ -35,6 +35,10 @@ api_router = APIRouter(prefix="/api")
 # Initialize auto-update scheduler
 auto_update_scheduler = AutoUpdateScheduler()
 
+# Initialize auth and subscription services
+auth_service = AuthService(db)
+subscription_service = SubscriptionService(db)
+
 # Enums
 class RegionType(str, Enum):
     state = "state"
