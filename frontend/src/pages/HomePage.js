@@ -19,7 +19,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [initializing, setInitializing] = useState(false);
   const [autoUpdateStatus, setAutoUpdateStatus] = useState(null);
-  const { isAuthenticated, isPremium } = useAuth();
+  const { isAuthenticated, isPremium: isPremiumUser } = useAuth();
 
   // Filters
   const [selectedMonth, setSelectedMonth] = useState("");
