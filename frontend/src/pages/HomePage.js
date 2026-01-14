@@ -244,6 +244,31 @@ export default function HomePage() {
         )}
       </div>
 
+      {/* Free User Content Restriction Warning */}
+      {isAuthenticated() && !isPremium() && (
+        <Card className="mb-6 p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border-amber-200 dark:border-amber-800">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex-shrink-0">
+              <Lock className="h-6 w-6" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-1">
+                Limited Access - Last 2 Months Only
+              </h3>
+              <p className="text-sm text-amber-800 dark:text-amber-200 mb-3">
+                Free users can access current affairs from the last 2 months. Upgrade to Premium to unlock all historical data and additional features.
+              </p>
+              <Link to="/premium">
+                <Button size="sm" className="h-9 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600">
+                  <Crown className="h-4 w-4 mr-2" />
+                  Unlock All Content - ₹49/month
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </Card>
+      )}
+
       {/* Filters */}
       <div className="mb-8 p-6 bg-card border border-border/60 rounded-xl" data-testid="filters-section">
         <div className="flex items-center justify-between mb-4">
