@@ -246,22 +246,22 @@ export default function HomePage() {
 
       {/* Free User Content Restriction Warning */}
       {isAuthenticated && !isPremiumUser && (
-        <Card className="mb-6 p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border-amber-200 dark:border-amber-800">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex-shrink-0">
-              <Lock className="h-6 w-6" />
+        <Card className="mb-4 sm:mb-6 p-4 sm:p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border-amber-200 dark:border-amber-800">
+          <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex-shrink-0">
+              <Lock className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-1">
+              <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-1 text-sm sm:text-base">
                 Limited Access - Last 2 Months Only
               </h3>
-              <p className="text-sm text-amber-800 dark:text-amber-200 mb-3">
-                Free users can access current affairs from the last 2 months. Upgrade to Premium to unlock all historical data and additional features.
+              <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200 mb-3">
+                Free users can access current affairs from the last 2 months. Upgrade to Premium to unlock all historical data.
               </p>
               <Link to="/premium">
-                <Button size="sm" className="h-9 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600">
-                  <Crown className="h-4 w-4 mr-2" />
-                  Unlock All Content - ₹49/month
+                <Button size="sm" className="h-8 sm:h-9 text-xs sm:text-sm rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 w-full sm:w-auto">
+                  <Crown className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                  Unlock All - ₹49/month
                 </Button>
               </Link>
             </div>
