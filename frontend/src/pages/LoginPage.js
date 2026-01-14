@@ -44,13 +44,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-background to-slate-50 dark:to-slate-950 px-4">
-      <Card className="w-full max-w-md p-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight mb-2">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-background to-slate-50 dark:to-slate-950 px-4 py-8">
+      <Card className="w-full max-w-md p-6 sm:p-8">
+        <div className="text-center mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
             {isLogin ? 'Welcome Back' : 'Create Account'}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             {isLogin ? 'Sign in to access your current affairs' : 'Join thousands of exam aspirants'}
           </p>
         </div>
@@ -58,7 +58,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <div>
-              <label className="text-sm font-medium mb-2 block">Full Name</label>
+              <label className="text-xs sm:text-sm font-medium mb-2 block">Full Name</label>
               <Input
                 type="text"
                 value={name}
@@ -66,12 +66,13 @@ export default function LoginPage() {
                 placeholder="Enter your name"
                 required
                 data-testid="input-name"
+                className="h-10 text-sm"
               />
             </div>
           )}
 
           <div>
-            <label className="text-sm font-medium mb-2 block">Email</label>
+            <label className="text-xs sm:text-sm font-medium mb-2 block">Email</label>
             <Input
               type="email"
               value={email}
@@ -79,11 +80,12 @@ export default function LoginPage() {
               placeholder="Enter your email"
               required
               data-testid="input-email"
+              className="h-10 text-sm"
             />
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-2 block">Password</label>
+            <label className="text-xs sm:text-sm font-medium mb-2 block">Password</label>
             <Input
               type="password"
               value={password}
@@ -91,12 +93,13 @@ export default function LoginPage() {
               placeholder="Enter your password"
               required
               data-testid="input-password"
+              className="h-10 text-sm"
             />
           </div>
 
           <Button
             type="submit"
-            className="w-full h-11 rounded-full"
+            className="w-full h-10 sm:h-11 rounded-full text-sm"
             disabled={loading}
             data-testid="submit-button"
           >
@@ -105,7 +108,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="relative my-6">
+        <div className="relative my-5 sm:my-6">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-border"></div>
           </div>
@@ -117,14 +120,14 @@ export default function LoginPage() {
         <Button
           onClick={handleGoogleSignIn}
           variant="outline"
-          className="w-full h-11 rounded-full"
+          className="w-full h-10 sm:h-11 rounded-full text-sm"
           data-testid="google-signin"
         >
           <Mail className="h-4 w-4 mr-2" />
           Sign in with Google
         </Button>
 
-        <p className="text-center mt-6 text-sm text-muted-foreground">
+        <p className="text-center mt-5 sm:mt-6 text-xs sm:text-sm text-muted-foreground">
           {isLogin ? "Don't have an account?" : 'Already have an account?'}
           <button
             onClick={() => setIsLogin(!isLogin)}
