@@ -245,7 +245,7 @@ export default function HomePage() {
       </div>
 
       {/* Free User Content Restriction Warning */}
-      {isAuthenticated() && !isPremium() && (
+      {isAuthenticated && !isPremiumUser && (
         <Card className="mb-6 p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border-amber-200 dark:border-amber-800">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex-shrink-0">
