@@ -178,32 +178,32 @@ export default function HomePage() {
   }
 
   return (
-    <div className="py-8 px-6">
+    <div className="py-4 sm:py-8 px-4 sm:px-6">
       {/* Hero Section */}
-      <div className="mb-8">
-        <div className="flex items-end justify-between mb-6">
+      <div className="mb-6 sm:mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-4 sm:mb-6">
           <div>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-3" data-testid="page-title">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-2 sm:mb-3" data-testid="page-title">
               Current Affairs
             </h1>
-            <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl" data-testid="page-subtitle">
+            <p className="text-sm sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl" data-testid="page-subtitle">
               Stay updated with exam-focused current affairs for RAS, UPSC, and State PSCs.
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             <Button
               onClick={triggerManualUpdate}
               variant="default"
-              className="h-10 px-6 rounded-full"
+              className="h-10 px-4 sm:px-6 rounded-full text-sm"
               disabled={initializing}
               data-testid="fetch-latest"
             >
-              {initializing ? "Fetching..." : "Fetch Latest Affairs"}
+              {initializing ? "Fetching..." : "Fetch Latest"}
             </Button>
             <Button
               onClick={loadComprehensiveData}
               variant="outline"
-              className="h-10 px-6 rounded-full"
+              className="h-10 px-4 sm:px-6 rounded-full text-sm"
               disabled={initializing}
               data-testid="load-more-data"
             >
