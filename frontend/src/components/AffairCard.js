@@ -48,7 +48,7 @@ export const AffairCard = ({ affair, isBookmarked: initialBookmarked = false, on
     e.preventDefault();
     e.stopPropagation();
 
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
       toast.error('Please sign in to bookmark');
       return;
     }
