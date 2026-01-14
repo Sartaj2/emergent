@@ -1,7 +1,14 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, MapPin, ArrowRight } from "lucide-react";
+import { Clock, MapPin, ArrowRight, Bookmark } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useState } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 export const ImportanceTag = ({ importance }) => {
   const configs = {
@@ -27,14 +34,67 @@ export const ImportanceTag = ({ importance }) => {
   );
 };
 
-export const AffairCard = ({ affair }) => {
+export const AffairCard = ({ affair, isBookmarked: initialBookmarked = false, onBookmarkChange }) => {
+  const [isBookmarked, setIsBookmarked] = useState(initialBookmarked);
+  const [bookmarking, setBookmarking] = useState(false);
+  const { isAuthenticated, isPremium } = useAuth();
+
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
+  const handleBookmark = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!isAuthenticated()) {
+      toast.error('Please sign in to bookmark');
+      return;
+    }
+
+    if (!isPremium()) {
+      toast.error('Bookmarks are a premium feature');
+      return;
+    }
+
+    setBookmarking(true);
+    try {
+      if (isBookmarked) {
+        await axios.delete(`${API}/bookmarks/${affair.id}`, { withCredentials: true });
+        setIsBookmarked(false);
+        toast.success('Bookmark removed');
+      } else {
+        await axios.post(`${API}/bookmarks/${affair.id}`, {}, { withCredentials: true });
+        setIsBookmarked(true);
+        toast.success('Bookmarked!');
+      }
+      if (onBookmarkChange) onBookmarkChange();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Bookmark action failed');
+    } finally {
+      setBookmarking(false);
+    }
+  };
+
   return (
-    <div className="affair-card h-full bg-card border border-border/60 rounded-xl overflow-hidden hover:shadow-lg p-6 flex flex-col" data-testid={`affair-card-${affair.id}`}>
+    <div className="affair-card h-full bg-card border border-border/60 rounded-xl overflow-hidden hover:shadow-lg p-6 flex flex-col relative" data-testid={`affair-card-${affair.id}`}>
+      {/* Bookmark button */}
+      {isAuthenticated() && (
+        <button
+          onClick={handleBookmark}
+          disabled={bookmarking}
+          className={`absolute top-4 right-4 p-2 rounded-full transition-all ${
+            isBookmarked
+              ? 'bg-accent text-white'
+              : 'bg-muted hover:bg-accent/10 text-muted-foreground hover:text-accent'
+          }`}
+          data-testid={`bookmark-${affair.id}`}
+        >
+          <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} />
+        </button>
+      )}
+
       <div className="flex items-start justify-between gap-3 mb-3">
         <ImportanceTag importance={affair.importance} />
         <Badge variant="secondary" className="text-xs font-medium" data-testid="category-badge">
@@ -42,7 +102,7 @@ export const AffairCard = ({ affair }) => {
         </Badge>
       </div>
 
-      <h3 className="text-xl font-bold tracking-tight mb-3 line-clamp-2" data-testid="affair-title">
+      <h3 className="text-xl font-bold tracking-tight mb-3 line-clamp-2 pr-8" data-testid="affair-title">
         {affair.title}
       </h3>
 
