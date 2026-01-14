@@ -410,14 +410,22 @@ async def create_category(category: CategoryCreate):
 # Current Affairs endpoints
 @api_router.get("/current-affairs", response_model=List[CurrentAffair])
 async def get_current_affairs(
+    request: Request,
     month: Optional[int] = Query(None, ge=1, le=12),
     year: Optional[int] = Query(None),
     region_type: Optional[str] = Query(None),
     region_name: Optional[str] = Query(None),
     category: Optional[str] = Query(None),
     importance: Optional[str] = Query(None),
-    limit: int = Query(100, le=500)
+    limit: int = Query(100, le=500),
+    session_token: Optional[str] = Cookie(None)
 ):
+    # Check if user is premium
+    user = await get_current_user(request, session_token)
+    is_premium_user = False
+    if user:
+        is_premium_user = await subscription_service.is_premium(user["user_id"])
+    
     query = {}
     
     if month:
@@ -432,6 +440,24 @@ async def get_current_affairs(
         query["category_name"] = category
     if importance:
         query["importance"] = importance
+    
+    # Free users: restrict to last 2 months
+    if not is_premium_user:
+        current_date = datetime.now(timezone.utc)
+        two_months_ago = current_date.replace(month=current_date.month - 2 if current_date.month > 2 else 12 + current_date.month - 2)
+        
+        # Build date filter for free users
+        query["$or"] = [
+            {"year": current_date.year, "month": {"$gte": two_months_ago.month}},
+            {"year": current_date.year, "month": {"$lte": current_date.month}}
+        ]
+        
+        # Handle year boundary
+        if current_date.month <= 2:
+            query["$or"].append({
+                "year": current_date.year - 1,
+                "month": {"$gte": two_months_ago.month}
+            })
     
     # Sort by date descending (most recent first)
     affairs = await db.current_affairs.find(query, {"_id": 0}).sort("date", -1).limit(limit).to_list(limit)
