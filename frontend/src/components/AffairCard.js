@@ -80,7 +80,7 @@ export const AffairCard = ({ affair, isBookmarked: initialBookmarked = false, on
   return (
     <div className="affair-card h-full bg-card border border-border/60 rounded-xl overflow-hidden hover:shadow-lg p-6 flex flex-col relative" data-testid={`affair-card-${affair.id}`}>
       {/* Bookmark button */}
-      {isAuthenticated() && (
+      {isAuthenticated && (
         <button
           onClick={handleBookmark}
           disabled={bookmarking}
