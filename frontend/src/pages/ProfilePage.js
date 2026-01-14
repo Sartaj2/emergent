@@ -42,24 +42,24 @@ export default function ProfilePage() {
   const isPremium = subscription?.is_premium;
 
   return (
-    <div className="py-8 px-6 max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold tracking-tight mb-8">Profile Settings</h1>
+    <div className="py-4 sm:py-8 px-4 sm:px-6 max-w-3xl mx-auto">
+      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-6 sm:mb-8">Profile Settings</h1>
 
       {/* User Info Card */}
-      <Card className="p-6 mb-6">
-        <div className="flex items-start gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent/10">
+      <Card className="p-4 sm:p-6 mb-4 sm:mb-6">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-accent/10 flex-shrink-0">
             {user.picture ? (
-              <img src={user.picture} alt={user.name} className="h-16 w-16 rounded-full" />
+              <img src={user.picture} alt={user.name} className="h-12 w-12 sm:h-16 sm:w-16 rounded-full" />
             ) : (
-              <User className="h-8 w-8 text-accent" />
+              <User className="h-6 w-6 sm:h-8 sm:w-8 text-accent" />
             )}
           </div>
-          <div className="flex-1">
-            <h2 className="text-xl font-semibold mb-1">{user.name}</h2>
-            <p className="text-sm text-muted-foreground mb-3">{user.email}</p>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-lg sm:text-xl font-semibold mb-1 truncate">{user.name}</h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3 truncate">{user.email}</p>
             {isPremium && (
-              <Badge className="bg-accent text-white">
+              <Badge className="bg-accent text-white text-xs">
                 <Crown className="h-3 w-3 mr-1" />
                 Premium Member
               </Badge>
@@ -69,24 +69,24 @@ export default function ProfilePage() {
       </Card>
 
       {/* Subscription Card */}
-      <Card className="p-6 mb-6">
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Calendar className="h-5 w-5" />
+      <Card className="p-4 sm:p-6 mb-4 sm:mb-6">
+        <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 flex items-center gap-2">
+          <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
           Subscription
         </h3>
 
         {isPremium ? (
           <div>
             <div className="space-y-2 mb-4">
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="text-muted-foreground">Plan Type:</span>
                 <span className="font-medium capitalize">{subscription.plan_type}</span>
               </div>
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="text-muted-foreground">Days Remaining:</span>
                 <span className="font-medium">{subscription.days_remaining} days</span>
               </div>
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="text-muted-foreground">Expires On:</span>
                 <span className="font-medium">
                   {new Date(subscription.subscription_end).toLocaleDateString()}
@@ -96,7 +96,7 @@ export default function ProfilePage() {
             <Button
               variant="outline"
               onClick={handleCancelSubscription}
-              className="w-full"
+              className="w-full text-sm"
               data-testid="cancel-subscription"
             >
               Cancel Subscription
@@ -104,12 +104,12 @@ export default function ProfilePage() {
           </div>
         ) : (
           <div>
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="text-xs sm:text-sm text-muted-foreground mb-4">
               You're currently on the free plan. Upgrade to Premium for unlimited access!
             </p>
             <Button
               onClick={() => navigate('/premium')}
-              className="w-full"
+              className="w-full text-sm"
               data-testid="upgrade-button"
             >
               <Crown className="h-4 w-4 mr-2" />
@@ -123,7 +123,7 @@ export default function ProfilePage() {
       <Button
         onClick={handleLogout}
         variant="outline"
-        className="w-full"
+        className="w-full text-sm"
         data-testid="logout-button"
       >
         <LogOut className="h-4 w-4 mr-2" />
