@@ -270,31 +270,31 @@ export default function HomePage() {
       )}
 
       {/* Filters */}
-      <div className="mb-8 p-6 bg-card border border-border/60 rounded-xl" data-testid="filters-section">
+      <div className="mb-6 sm:mb-8 p-4 sm:p-6 bg-card border border-border/60 rounded-xl" data-testid="filters-section">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Filter className="h-5 w-5 text-accent" />
-            <h2 className="text-lg font-semibold">Filters</h2>
+            <Filter className="h-4 w-4 sm:h-5 sm:w-5 text-accent" />
+            <h2 className="text-base sm:text-lg font-semibold">Filters</h2>
           </div>
           {hasActiveFilters && (
             <Button
               variant="ghost"
               size="sm"
               onClick={clearFilters}
-              className="text-sm"
+              className="text-xs sm:text-sm h-8"
               data-testid="clear-filters"
             >
-              <X className="h-4 w-4 mr-1" />
-              Clear All
+              <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+              Clear
             </Button>
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           <div>
-            <label className="text-sm font-medium mb-2 block">Month</label>
+            <label className="text-xs sm:text-sm font-medium mb-2 block">Month</label>
             <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-              <SelectTrigger data-testid="month-filter">
+              <SelectTrigger data-testid="month-filter" className="h-10">
                 <SelectValue placeholder="All Months" />
               </SelectTrigger>
               <SelectContent>
@@ -309,9 +309,9 @@ export default function HomePage() {
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-2 block">Year</label>
+            <label className="text-xs sm:text-sm font-medium mb-2 block">Year</label>
             <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger data-testid="year-filter">
+              <SelectTrigger data-testid="year-filter" className="h-10">
                 <SelectValue placeholder="All Years" />
               </SelectTrigger>
               <SelectContent>
@@ -326,9 +326,9 @@ export default function HomePage() {
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-2 block">Region</label>
+            <label className="text-xs sm:text-sm font-medium mb-2 block">Region</label>
             <Select value={selectedRegion} onValueChange={setSelectedRegion}>
-              <SelectTrigger data-testid="region-filter">
+              <SelectTrigger data-testid="region-filter" className="h-10">
                 <SelectValue placeholder="All Regions" />
               </SelectTrigger>
               <SelectContent>
@@ -343,9 +343,9 @@ export default function HomePage() {
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-2 block">Category</label>
+            <label className="text-xs sm:text-sm font-medium mb-2 block">Category</label>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger data-testid="category-filter">
+              <SelectTrigger data-testid="category-filter" className="h-10">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
@@ -360,9 +360,9 @@ export default function HomePage() {
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-2 block">Importance</label>
+            <label className="text-xs sm:text-sm font-medium mb-2 block">Importance</label>
             <Select value={selectedImportance} onValueChange={setSelectedImportance}>
-              <SelectTrigger data-testid="importance-filter">
+              <SelectTrigger data-testid="importance-filter" className="h-10">
                 <SelectValue placeholder="All Levels" />
               </SelectTrigger>
               <SelectContent>
