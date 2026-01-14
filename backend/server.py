@@ -107,6 +107,263 @@ class CurrentAffairUpdate(BaseModel):
     importance: Optional[Importance] = None
     source: Optional[str] = None
 
+# Authentication helper
+async def get_current_user(
+    request: Request,
+    session_token: Optional[str] = Cookie(None),
+    authorization: Optional[str] = None
+) -> Optional[dict]:
+    """Get current user from session_token cookie or Authorization header"""
+    # REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    token = session_token
+    
+    # Fallback to Authorization header
+    if not token and authorization:
+        if authorization.startswith("Bearer "):
+            token = authorization[7:]
+    
+    if not token:
+        return None
+    
+    user = await auth_service.validate_session(token)
+    return user
+
+async def require_auth(request: Request, session_token: Optional[str] = Cookie(None)) -> dict:
+    """Require authentication - raise 401 if not authenticated"""
+    user = await get_current_user(request, session_token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+async def require_premium(request: Request, session_token: Optional[str] = Cookie(None)) -> dict:
+    """Require premium subscription"""
+    user = await require_auth(request, session_token)
+    is_premium = await subscription_service.is_premium(user["user_id"])
+    if not is_premium:
+        raise HTTPException(status_code=403, detail="Premium subscription required")
+    return user
+
+# Authentication endpoints
+@api_router.post("/auth/register")
+async def register(data: RegisterRequest):
+    """Register new user with email/password"""
+    try:
+        user = await auth_service.create_user(data.email, data.password, data.name)
+        session_token = await auth_service.create_session(user["user_id"])
+        
+        response = JSONResponse({
+            "user": user,
+            "message": "Registration successful"
+        })
+        response.set_cookie(
+            key="session_token",
+            value=session_token,
+            httponly=True,
+            secure=True,
+            samesite="none",
+            max_age=7*24*60*60,  # 7 days
+            path="/"
+        )
+        return response
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.post("/auth/login")
+async def login(data: LoginRequest):
+    """Login with email/password"""
+    user = await auth_service.authenticate_user(data.email, data.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    session_token = await auth_service.create_session(user["user_id"])
+    
+    response = JSONResponse({
+        "user": user,
+        "message": "Login successful"
+    })
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        max_age=7*24*60*60,
+        path="/"
+    )
+    return response
+
+@api_router.get("/auth/session")
+async def process_google_session(session_id: str):
+    """Process Google OAuth session from Emergent Auth"""
+    # REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    try:
+        result = await auth_service.process_google_session(session_id)
+        session_token = result["session_token"]
+        
+        response = JSONResponse({
+            "user": {
+                "user_id": result["user_id"],
+                "email": result["email"],
+                "name": result["name"],
+                "picture": result["picture"]
+            }
+        })
+        response.set_cookie(
+            key="session_token",
+            value=session_token,
+            httponly=True,
+            secure=True,
+            samesite="none",
+            max_age=7*24*60*60,
+            path="/"
+        )
+        return response
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/auth/me")
+async def get_me(request: Request, session_token: Optional[str] = Cookie(None)):
+    """Get current user info"""
+    user = await get_current_user(request, session_token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Get subscription status
+    subscription = await subscription_service.get_subscription_status(user["user_id"])
+    
+    return {
+        **user,
+        "subscription": subscription
+    }
+
+@api_router.post("/auth/logout")
+async def logout(session_token: Optional[str] = Cookie(None)):
+    """Logout user"""
+    if session_token:
+        await auth_service.delete_session(session_token)
+    
+    response = JSONResponse({"message": "Logged out successfully"})
+    response.delete_cookie(key="session_token", path="/")
+    return response
+
+# Subscription endpoints
+@api_router.get("/subscription/status", response_model=SubscriptionStatusResponse)
+async def get_subscription_status(request: Request, session_token: Optional[str] = Cookie(None)):
+    """Get user's subscription status"""
+    user = await require_auth(request, session_token)
+    status = await subscription_service.get_subscription_status(user["user_id"])
+    return status
+
+@api_router.post("/subscription/activate")
+async def activate_subscription(
+    data: ActivateSubscriptionRequest,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Activate premium subscription"""
+    user = await require_auth(request, session_token)
+    
+    try:
+        result = await subscription_service.activate_subscription(
+            user["user_id"],
+            data.plan_type,
+            data.payment_token
+        )
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.post("/subscription/cancel")
+async def cancel_subscription(request: Request, session_token: Optional[str] = Cookie(None)):
+    """Cancel premium subscription"""
+    user = await require_auth(request, session_token)
+    result = await subscription_service.cancel_subscription(user["user_id"])
+    return result
+
+@api_router.get("/subscription/pricing")
+async def get_pricing():
+    """Get subscription pricing"""
+    return {
+        "plans": [
+            {
+                "type": "monthly",
+                "price": 49,
+                "currency": "INR",
+                "duration": "1 month",
+                "features": [
+                    "Ad-free experience",
+                    "Access all months",
+                    "Bookmark current affairs",
+                    "Download monthly PDFs",
+                    "Priority support"
+                ]
+            },
+            {
+                "type": "yearly",
+                "price": 299,
+                "currency": "INR",
+                "duration": "12 months",
+                "savings": "Save ₹289 (49%)",
+                "features": [
+                    "All monthly features",
+                    "Best value for serious aspirants",
+                    "Extended support",
+                    "Early access to new features"
+                ]
+            }
+        ]
+    }
+
+# Bookmarks endpoints (Premium only)
+@api_router.post("/bookmarks/{affair_id}")
+async def add_bookmark(affair_id: str, request: Request, session_token: Optional[str] = Cookie(None)):
+    """Add bookmark (Premium only)"""
+    user = await require_premium(request, session_token)
+    
+    # Check if already bookmarked
+    existing = await db.bookmarks.find_one({
+        "user_id": user["user_id"],
+        "affair_id": affair_id
+    }, {"_id": 0})
+    
+    if existing:
+        return {"message": "Already bookmarked"}
+    
+    bookmark_doc = {
+        "user_id": user["user_id"],
+        "affair_id": affair_id,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.bookmarks.insert_one(bookmark_doc)
+    
+    return {"message": "Bookmark added"}
+
+@api_router.delete("/bookmarks/{affair_id}")
+async def remove_bookmark(affair_id: str, request: Request, session_token: Optional[str] = Cookie(None)):
+    """Remove bookmark"""
+    user = await require_auth(request, session_token)
+    
+    await db.bookmarks.delete_one({
+        "user_id": user["user_id"],
+        "affair_id": affair_id
+    })
+    
+    return {"message": "Bookmark removed"}
+
+@api_router.get("/bookmarks")
+async def get_bookmarks(request: Request, session_token: Optional[str] = Cookie(None)):
+    """Get user's bookmarked current affairs"""
+    user = await require_premium(request, session_token)
+    
+    # Get bookmarks
+    bookmarks = await db.bookmarks.find({"user_id": user["user_id"]}, {"_id": 0}).to_list(1000)
+    
+    # Get affair details for each bookmark
+    affair_ids = [b["affair_id"] for b in bookmarks]
+    affairs = await db.current_affairs.find({"id": {"$in": affair_ids}}, {"_id": 0}).to_list(1000)
+    
+    return affairs
+
 # Regions endpoints
 @api_router.get("/regions", response_model=List[Region])
 async def get_regions():
