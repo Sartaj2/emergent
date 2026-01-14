@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Query
+from fastapi import FastAPI, APIRouter, HTTPException, Query, Cookie, Response, Request
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -10,6 +11,12 @@ from typing import List, Optional
 from datetime import datetime, timezone
 from enum import Enum
 from auto_update_service import AutoUpdateScheduler
+from auth_service import AuthService
+from subscription_service import SubscriptionService
+from auth_models import (
+    RegisterRequest, LoginRequest, User, UserSession,
+    SubscriptionStatusResponse, ActivateSubscriptionRequest
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
