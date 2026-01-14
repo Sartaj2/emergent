@@ -215,25 +215,25 @@ export default function HomePage() {
         {/* Auto-update status banner */}
         {autoUpdateStatus && (
           <div className="bg-accent/10 border border-accent/20 rounded-lg p-4 mb-4" data-testid="auto-update-status">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className={`flex h-2 w-2 rounded-full ${autoUpdateStatus.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
-                <div>
+                <div className={`flex h-2 w-2 rounded-full flex-shrink-0 ${autoUpdateStatus.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
+                <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">
                     Auto-Update {autoUpdateStatus.status === 'active' ? 'Active' : 'Stopped'}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground truncate">
                     {autoUpdateStatus.next_run} • {autoUpdateStatus.description}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between sm:justify-end gap-3">
                 <span className="text-xs text-muted-foreground">{autoUpdateStatus.cost}</span>
                 <Button
                   onClick={() => toggleAutoUpdate(autoUpdateStatus.status !== 'active')}
                   variant={autoUpdateStatus.status === 'active' ? 'destructive' : 'default'}
                   size="sm"
-                  className="h-8 px-4 rounded-full"
+                  className="h-8 px-3 sm:px-4 rounded-full text-xs"
                   data-testid="toggle-auto-update"
                 >
                   {autoUpdateStatus.status === 'active' ? 'Stop' : 'Start'}
