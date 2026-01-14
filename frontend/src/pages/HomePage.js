@@ -144,7 +144,9 @@ export default function HomePage() {
       if (selectedCategory) params.append("category", selectedCategory);
       if (selectedImportance) params.append("importance", selectedImportance);
 
-      const response = await axios.get(`${API}/current-affairs?${params.toString()}`);
+      const response = await axios.get(`${API}/current-affairs?${params.toString()}`, {
+        withCredentials: true
+      });
       setAffairs(response.data);
     } catch (error) {
       console.error("Error fetching affairs:", error);
