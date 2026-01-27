@@ -17,7 +17,7 @@ export default function DetailPage() {
 
   useEffect(() => {
     fetchAffair();
-  }, [id]);
+  }, [id, fetchAffair]);
 
   const fetchAffair = async () => {
     try {
@@ -33,11 +33,11 @@ export default function DetailPage() {
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { 
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+    return date.toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
   };
 
@@ -83,23 +83,34 @@ export default function DetailPage() {
           <div className="p-8 border-b border-border/60">
             <div className="flex items-start gap-3 mb-4">
               <ImportanceTag importance={affair.importance} />
-              <Badge variant="secondary" className="text-xs font-medium" data-testid="detail-category">
+              <Badge
+                variant="secondary"
+                className="text-xs font-medium"
+                data-testid="detail-category"
+              >
                 {affair.category_name}
               </Badge>
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight mb-4" data-testid="detail-title">
+            <h1
+              className="text-3xl md:text-4xl font-bold tracking-tight leading-tight mb-4"
+              data-testid="detail-title"
+            >
               {affair.title}
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
-                <span className="font-mono" data-testid="detail-date">{formatDate(affair.date)}</span>
+                <span className="font-mono" data-testid="detail-date">
+                  {formatDate(affair.date)}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                <span data-testid="detail-region">{affair.region_name} ({affair.region_type})</span>
+                <span data-testid="detail-region">
+                  {affair.region_name} ({affair.region_type})
+                </span>
               </div>
             </div>
           </div>
@@ -107,7 +118,10 @@ export default function DetailPage() {
           {/* Body */}
           <div className="p-8">
             <div className="prose prose-slate dark:prose-invert max-w-none">
-              <p className="text-lg leading-loose" data-testid="detail-description">
+              <p
+                className="text-lg leading-loose"
+                data-testid="detail-description"
+              >
                 {affair.short_description}
               </p>
             </div>
@@ -117,7 +131,12 @@ export default function DetailPage() {
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <ExternalLink className="h-4 w-4" />
                   <span>Source:</span>
-                  <span className="font-medium text-foreground" data-testid="detail-source">{affair.source}</span>
+                  <span
+                    className="font-medium text-foreground"
+                    data-testid="detail-source"
+                  >
+                    {affair.source}
+                  </span>
                 </div>
               </div>
             )}
@@ -126,10 +145,16 @@ export default function DetailPage() {
 
         {/* Metadata Card */}
         <div className="mt-6 p-6 bg-muted/50 rounded-xl">
-          <h3 className="text-sm font-mono uppercase tracking-wider text-muted-foreground mb-3">Exam Focus</h3>
+          <h3 className="text-sm font-mono uppercase tracking-wider text-muted-foreground mb-3">
+            Exam Focus
+          </h3>
           <p className="text-sm leading-relaxed">
-            This current affair is categorized as <strong>{affair.importance}</strong> importance for competitive exams. 
-            It falls under <strong>{affair.category_name}</strong> and is relevant for {affair.region_type === 'state' ? 'State PSC' : 'National level'} examinations.
+            This current affair is categorized as{" "}
+            <strong>{affair.importance}</strong> importance for competitive
+            exams. It falls under <strong>{affair.category_name}</strong> and is
+            relevant for{" "}
+            {affair.region_type === "state" ? "State PSC" : "National level"}{" "}
+            examinations.
           </p>
         </div>
       </div>

@@ -63,6 +63,7 @@ export default function HomePage() {
     selectedRegion,
     selectedCategory,
     selectedImportance,
+    fetchAffairs,
   ]);
 
   const fetchInitialData = async () => {
