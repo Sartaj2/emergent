@@ -1,0 +1,106 @@
+{
+  "identity": {
+    "name": "The Daily Focus",
+    "metaphor": "The Modern Digital Library",
+    "tone": "Authoritative, Calm, Structured, Academic",
+    "archetype": "Swiss Organic (Precision + Warmth)"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Merriweather, serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "google_fonts_import": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300&display=swap",
+    "scale": {
+      "h1": "text-4xl md:text-5xl font-bold tracking-tight leading-tight",
+      "h2": "text-3xl md:text-4xl font-bold tracking-tight",
+      "h3": "text-2xl font-semibold tracking-tight",
+      "body_lg": "text-lg leading-relaxed",
+      "body_base": "text-base leading-relaxed text-slate-600 dark:text-slate-300",
+      "caption": "text-sm font-mono text-slate-500 uppercase tracking-wider"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": "#0F172A",
+      "secondary": "#64748B",
+      "accent": "#0EA5E9",
+      "background_light": "#F8FAFC",
+      "background_dark": "#020617",
+      "paper_light": "#FFFFFF",
+      "paper_dark": "#0F172A"
+    },
+    "importance_tags": {
+      "high": {
+        "bg": "bg-red-100 dark:bg-red-900/30",
+        "text": "text-red-700 dark:text-red-300",
+        "border": "border-red-200 dark:border-red-800"
+      },
+      "medium": {
+        "bg": "bg-amber-100 dark:bg-amber-900/30",
+        "text": "text-amber-700 dark:text-amber-300",
+        "border": "border-amber-200 dark:border-amber-800"
+      },
+      "low": {
+        "bg": "bg-blue-100 dark:bg-blue-900/30",
+        "text": "text-blue-700 dark:text-blue-300",
+        "border": "border-blue-200 dark:border-blue-800"
+      }
+    }
+  },
+  "layout_strategies": {
+    "dashboard_grid": {
+      "type": "Bento Grid",
+      "classes": "grid grid-cols-1 md:grid-cols-12 gap-6 p-6",
+      "rules": "Use col-span-4 for standard cards, col-span-8 for featured items. Never fill 100% evenly."
+    },
+    "reading_view": {
+      "type": "Focused Column",
+      "classes": "max-w-3xl mx-auto px-6 py-12",
+      "rules": "Single column, generous line-height (leading-loose), no sidebars in reading mode."
+    }
+  },
+  "components": {
+    "cards": {
+      "style": "Flat, 1px border, no shadow (default), hover:shadow-md transition-all duration-300",
+      "classes": "bg-card border border-border/60 rounded-xl overflow-hidden"
+    },
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-6 rounded-full font-medium transition-transform active:scale-95",
+      "secondary": "bg-secondary/10 text-secondary-foreground hover:bg-secondary/20 h-10 px-6 rounded-full font-medium"
+    },
+    "filters": {
+      "style": "Horizontal scrollable pill list",
+      "classes": "flex gap-2 overflow-x-auto pb-2 scrollbar-hide"
+    }
+  },
+  "visual_enhancers": {
+    "texture": "Use a subtle noise texture overlay on the background at 2% opacity to reduce digital flatness.",
+    "glassmorphism": "Use backdrop-blur-md bg-white/80 dark:bg-slate-950/80 for sticky headers.",
+    "borders": "Use border-slate-200 dark:border-slate-800 for subtle separation."
+  },
+  "image_urls": {
+    "hero_landing": "https://images.unsplash.com/photo-1753613648109-791ed9c85b82?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "auth_background": "https://images.pexels.com/photos/4861373/pexels-photo-4861373.jpeg",
+    "empty_state": "https://images.unsplash.com/photo-1567457483108-c71174599bc6?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "placeholder_news": "https://images.pexels.com/photos/8409850/pexels-photo-8409850.jpeg"
+  },
+  "instructions_to_main_agent": [
+    "CLEANUP: Remove default React logos and styles from App.css. Make it empty or minimal.",
+    "FONTS: Add the Google Fonts link to the index.html head immediately.",
+    "THEME: Implement a ThemeProvider (Light/Dark) using Shadcn's next-themes approach.",
+    "ROUTING: Use React Router v6. Create a layout wrapper that handles the Sidebar/Header structure.",
+    "ACCESSIBILITY: Ensure all text has sufficient contrast. Use the 'importance_tags' colors defined above.",
+    "DATA-TESTID: Add data-testid to all interactive elements (buttons, inputs, cards)."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Do not use generic centered layouts.",
+    "Create depth through layered design elements.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Every interaction needs micro-animations.",
+    "Use 'sonner' for toasts.",
+    "Components MUST use named exports.",
+    "Pages MUST use default exports."
+  ]
+}
