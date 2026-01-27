@@ -1,0 +1,21 @@
+/* Minimal styles - most styling done via Tailwind */
+
+.affair-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.affair-card:hover {
+  transform: translateY(-2px);
+}
+
+.filter-pill {
+  transition: all 0.2s ease-in-out;
+}
+
+.filter-pill:hover {
+  transform: scale(1.05);
+}
+
+.filter-pill:active {
+  transform: scale(0.95);
+}
